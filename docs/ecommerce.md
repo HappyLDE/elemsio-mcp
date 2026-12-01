@@ -84,7 +84,32 @@ Promo tools list, create, and CAS-update website-scoped global percentage codes.
 
 Variant resource grants configure future confirmed-purchase materialization only. They do not change
 existing OrderItem snapshots or historical `ResourceAccessGrant` rows. Render purchased resources
-with an inspected posts function using `access_mode="granted"`.
+with an inspected posts function using `access_mode="granted"`, and purchased files with the
+account downloads presets of `elems_configure_auth_account` (`elems://docs/forms`).
+
+### Resource access grants
+
+`elems_list_resource_access_grants` reads website-scoped grants. Each grant reports `active`,
+`revoked_at`, `revoked_reason`, `revoked_source`, `suspended` and `suspended_at`. A grant is active
+only when it is not revoked, not suspended (an open payment dispute) and inside its start/expiry
+window; the `active` filter uses the same rule. `revoked_reason` is `refund`, `dispute`,
+`refund_manual`, `manual`, `hierarchy_retired` (a course lesson removed from its course) or
+`qa_cleanup`; it is `null` only on grants revoked before Digital Products. `revoked_source` names what
+revoked it, for example a provider refund or `admin:<userId>`.
+
+`elems_create_resource_access_grant` and `elems_revoke_resource_access_grant` manage manual grants
+(`manual_qa`, `manual_admin`, `complimentary`, `support_remediation`). Revocation is a
+compare-and-set with the grant's fresh `updated_at`; a repeat returns `already_revoked`. By default
+(`revoke_reason` omitted or `manual`) purchase grants are refused.
+
+For a refund made outside the payment provider, use `revoke_reason: "refund_manual"` with one
+`order_item` purchase grant. Every not-yet-revoked purchase grant of that order item (the whole
+bundle or course set) is revoked together, as one compare-and-set on the addressed grant, with
+`revoked_reason` `refund_manual` and the acting user as `revoked_source`. Manual, complimentary and
+QA grants are never touched, grants already revoked keep their reason, and the response returns
+`order_item_id`, `revoked_count` and the revoked set. A repeat returns `already_revoked`. It does not
+refund money or change the order or payment state; refunds through the payment provider revoke
+access automatically.
 
 Ownership remains website/entity scoped throughout. If a required catalog, checkout, payment, order,
 or variant operation is not exposed, report that limitation; do not use admin procedures or private

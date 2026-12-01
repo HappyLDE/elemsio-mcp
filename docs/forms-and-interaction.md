@@ -142,13 +142,14 @@ and fresh hash. For a new complete section, the same bounded contract is availab
 Supported configuration presets are `login_form`, `register_form`, `logout_form`,
 `authenticated_only`, `unauthenticated_only`, `current_user_email`, `orders_source`, `orders_loop`,
 `order_detail_source`, `order_field`, `downloads_source`, `downloads_loop`, `downloads_empty`,
-`downloads_next_page_link`, `downloads_previous_page_link`, and `download_field`.
+`downloads_next_page_link`, `downloads_previous_page_link`, `download_field`,
+`order_item_downloads_loop`, `order_item_has_downloads`, `order_downloads_loop`, and
+`order_has_downloads`.
 
-The downloads presets place the signed-in customer's purchased files on the account page:
-`downloads_source` (optional `per_page`, `page_param`) on the list container, `downloads_loop` on the
-repeated row, and `download_field` per row value: `title`, `cover_image`, `filename`, `size`,
-`mime_type`, `purchase_date`, `order_identifier`, `order_link`, `download_link` (rendered only while the
-grant is active), `status`, and `unavailable_notice` (the neutral ended/suspended row).
+Downloads presets (`elems://docs/commands`): `downloads_source` (optional `per_page`, `page_param`,
+`order_detail_path`, `identifier_param`), `downloads_loop`, and `download_field` per row value;
+`download_link` renders only while access is active. Under `order_detail_source`, use the
+`order_item_*` presets in an item row or `order_has_downloads`/`order_downloads_loop`.
 
 Registration accepts only the canonical website-scoped inputs exposed by the profile and preserves
 the existing validation, generated account-access email, session login, and cart merge behavior. It

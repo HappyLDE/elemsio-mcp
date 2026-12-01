@@ -78,8 +78,15 @@ paginated like `clientOrders` (`perPage`/`limit` up to 50, `pageParam`). Loop ro
 `clientDownloadHasCover`), and `clientDownloadUrl` / `clientDownloadOrderUrl` as `prop:href`. Guard the
 download link with `clientDownloadAvailable`: an ended (refund, dispute) or suspended grant has no
 download URL and shows its neutral status under `clientDownloadUnavailable`. The download URL is a
-same-origin account route; it never contains a signed storage URL. Prefer the
-`elems_configure_auth_account` downloads presets.
+same-origin account route; it never contains a signed storage URL. `clientDownloadOrderUrl` is empty
+unless the provider sets `orderDetailPath` (and optionally `identifierParam`, default
+`orderIdentifier`) to the account order-detail page. Prefer the `elems_configure_auth_account`
+downloads presets.
+
+Inside a `clientOrderDetail` provider the same row fields are available for the order's files:
+`clientOrderItemDownloads` loops the current order item's downloads (inside a `clientOrderItems` row,
+guarded by `clientOrderItemHasDownloads`), and `clientOrderDetailDownloads` loops every download of
+the order (guarded by `clientOrderDetailHasDownloads`).
 
 ```text
 0 div "Downloads" fn="client_downloads"
@@ -88,6 +95,12 @@ same-origin account route; it never contains a signed storage URL. Prefer the
     2 span cmd.clientDownloadTitle=""
     2 a "Download" cmd.if:clientDownloadAvailable="" cmd.clientDownloadUrl="prop:href"
     2 span cmd.if:clientDownloadUnavailable="" cmd.clientDownloadStatusFormatted=""
+0 div "Order" fn="clientOrderDetail"
+  1 div cmd.clientOrderItems="loop:"
+    2 div cmd.if:clientOrderItemHasDownloads=""
+      3 div cmd.clientOrderItemDownloads="loop:"
+        4 span cmd.clientDownloadFilename=""
+        4 a "Download" cmd.if:clientDownloadAvailable="" cmd.clientDownloadUrl="prop:href"
 ```
 
 ## Current command allowlist
@@ -170,7 +183,8 @@ clientDownloadsCurrentPage clientDownloadsLastPage clientDownloadsNextPageUrl
 clientDownloadsPreviousPageUrl clientDownloadTitle clientDownloadCoverUrl clientDownloadHasCover
 clientDownloadFilename clientDownloadSizeFormatted clientDownloadMimeType clientDownloadPurchasedAt
 clientDownloadOrderIdentifier clientDownloadOrderUrl clientDownloadUrl clientDownloadAvailable
-clientDownloadUnavailable clientDownloadStatusFormatted
+clientDownloadUnavailable clientDownloadStatusFormatted clientOrderItemDownloads
+clientOrderItemHasDownloads clientOrderDetailDownloads clientOrderDetailHasDownloads
 ```
 <!-- public-commands:end -->
 
@@ -178,7 +192,8 @@ Loop-capable commands are `productsCollectionItems`, `productsCollectionPaginati
 `productSearchResults`, `productSearchPaginationPages`, `localeItems`, `menuItems`, `menuSubItems`,
 `menuSubSubItems`, `shippingCountries`, `shippingAddresses`, `clientOrders`, `clientOrderItems`,
 `cartItems`, `cartShippingRates`, `paymentMethods`, `checkoutPaymentMethods`, `productImages`,
-`productVariantNames`, `productVariantValues`, and `clientDownloads`.
+`productVariantNames`, `productVariantValues`, `clientDownloads`, `clientOrderItemDownloads`, and
+`clientOrderDetailDownloads`.
 
 Conditional commands are the boolean/status subset accepted by inspection and validation, including
 session (`loggedIn`), URL parameter checks, empty/has-items and pagination flags, form result flags,

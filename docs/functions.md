@@ -38,7 +38,7 @@ exception. Template insertion may carry validated `fn`, flat `fnData.*`, and `cm
 | `shippingAddresses` | Authenticated address-list container | none |
 | `clientOrders` | Authenticated order-list source | `perPage`, `limit`, `pageParam` |
 | `clientOrderDetail` | Authenticated order-detail source | `identifierParam` |
-| `client_downloads` | Authenticated digital-downloads list source (Digital Products) | `perPage`, `limit`, `pageParam` |
+| `client_downloads` | Authenticated digital-downloads list source (Digital Products) | `perPage`, `limit`, `pageParam`, `orderDetailPath`, `identifierParam` |
 | `urlParams` | Route-query condition provider on the containing runtime region | none |
 | `product` | One direct product card/detail context | `productId` |
 | `cart` | Cart summary/items/shipping context; optional empty resource checkout presentation | `presentation`, `productId` |
@@ -57,6 +57,8 @@ capability.
 
 Important value constraints include:
 
+- `orderDetailPath` is a same-origin path (`/` followed by letters, digits, `/`, `_` or `-`, never
+  `//`); with `identifierParam` it builds each download row's order link;
 - boolean strings: `excludeCurrentProduct`, `use_suffix_slug`, `contactEmailCustom`, and
   `validate_address` are exactly `"true"` or `"false"`;
 - positive decimal IDs: `collectionId`, `productId`, `postsIdentifierId`, and `menuId`;
