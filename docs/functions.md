@@ -38,6 +38,7 @@ exception. Template insertion may carry validated `fn`, flat `fnData.*`, and `cm
 | `shippingAddresses` | Authenticated address-list container | none |
 | `clientOrders` | Authenticated order-list source | `perPage`, `limit`, `pageParam` |
 | `clientOrderDetail` | Authenticated order-detail source | `identifierParam` |
+| `client_downloads` | Authenticated digital-downloads list source (Digital Products) | `perPage`, `limit`, `pageParam` |
 | `urlParams` | Route-query condition provider on the containing runtime region | none |
 | `product` | One direct product card/detail context | `productId` |
 | `cart` | Cart summary/items/shipping context; optional empty resource checkout presentation | `presentation`, `productId` |

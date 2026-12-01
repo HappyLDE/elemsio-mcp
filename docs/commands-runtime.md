@@ -68,6 +68,28 @@ missing one. It is also true for a signed-out request that carries an identifier
   1 a "Older orders" cmd.if:clientOrdersHasNextPage="" cmd.clientOrdersNextPageUrl="prop:href"
 ```
 
+## Customer downloads
+
+A page-owned `client_downloads` provider lists the signed-in customer's purchased digital files,
+paginated like `clientOrders` (`perPage`/`limit` up to 50, `pageParam`). Loop rows with
+`clientDownloads`; bind `clientDownloadTitle`, `clientDownloadFilename`, `clientDownloadSizeFormatted`,
+`clientDownloadMimeType`, `clientDownloadPurchasedAt`, `clientDownloadOrderIdentifier` and
+`clientDownloadStatusFormatted` as content, `clientDownloadCoverUrl` as `prop:src` (guarded by
+`clientDownloadHasCover`), and `clientDownloadUrl` / `clientDownloadOrderUrl` as `prop:href`. Guard the
+download link with `clientDownloadAvailable`: an ended (refund, dispute) or suspended grant has no
+download URL and shows its neutral status under `clientDownloadUnavailable`. The download URL is a
+same-origin account route; it never contains a signed storage URL. Prefer the
+`elems_configure_auth_account` downloads presets.
+
+```text
+0 div "Downloads" fn="client_downloads"
+  1 p "No downloads yet" cmd.if:clientDownloadsEmpty=""
+  1 div cmd.clientDownloads="loop:"
+    2 span cmd.clientDownloadTitle=""
+    2 a "Download" cmd.if:clientDownloadAvailable="" cmd.clientDownloadUrl="prop:href"
+    2 span cmd.if:clientDownloadUnavailable="" cmd.clientDownloadStatusFormatted=""
+```
+
 ## Current command allowlist
 
 The following names are the external behavior validator's complete current allowlist. A name being
@@ -142,6 +164,13 @@ paymentMethodProvider paymentMethodName paymentMethodDescription paymentMethodIc
 paymentMethodIsPaypal paymentMethodIsDevPayment paymentUnavailableMessage loggedIn urlParams formSuccess
 formError formCaptchaFailed formClientExistsWithEmail formInvalidEmail formInvalidEmailOrPassword
 formInvalidShippingCountry formItemIsChecked
+clientDownloads clientDownloadsHasItems clientDownloadsEmpty clientDownloadsHasMultiplePages
+clientDownloadsHasNextPage clientDownloadsHasPreviousPage clientDownloadsTotal
+clientDownloadsCurrentPage clientDownloadsLastPage clientDownloadsNextPageUrl
+clientDownloadsPreviousPageUrl clientDownloadTitle clientDownloadCoverUrl clientDownloadHasCover
+clientDownloadFilename clientDownloadSizeFormatted clientDownloadMimeType clientDownloadPurchasedAt
+clientDownloadOrderIdentifier clientDownloadOrderUrl clientDownloadUrl clientDownloadAvailable
+clientDownloadUnavailable clientDownloadStatusFormatted
 ```
 <!-- public-commands:end -->
 
@@ -149,7 +178,7 @@ Loop-capable commands are `productsCollectionItems`, `productsCollectionPaginati
 `productSearchResults`, `productSearchPaginationPages`, `localeItems`, `menuItems`, `menuSubItems`,
 `menuSubSubItems`, `shippingCountries`, `shippingAddresses`, `clientOrders`, `clientOrderItems`,
 `cartItems`, `cartShippingRates`, `paymentMethods`, `checkoutPaymentMethods`, `productImages`,
-`productVariantNames`, and `productVariantValues`.
+`productVariantNames`, `productVariantValues`, and `clientDownloads`.
 
 Conditional commands are the boolean/status subset accepted by inspection and validation, including
 session (`loggedIn`), URL parameter checks, empty/has-items and pagination flags, form result flags,
