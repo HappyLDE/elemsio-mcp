@@ -219,6 +219,13 @@ Runtime payment configuration, physical shipping, or resource account/quantity/o
 A Product can be customer-ready while payments remain unavailable. Customer-specific ownership/auth
 is not guessed. `payment_success_evaluated=false` and `entitlement_evaluated=false` preserve the boundary.
 
+Each connection also reports its `source`: `website` for the Website's own connection, or `entity`
+when the Website takes payments through its principal Entity's ELEMS Pay Stripe account (an explicit
+owner choice in Website Settings). An `entity` connection is evaluated on the Entity's ELEMS Pay
+account; its blockers are `entity_binding_inactive`, `no_principal_entity`, `entity_not_connected`,
+`entity_source_unsupported`, `entity_account_changed` or `entity_not_ready`. No MCP tool connects,
+binds or disconnects payments.
+
 ### Concurrency and commerce isolation
 
 Every authoring operation compares the complete opaque authored state under canonical record locks.
