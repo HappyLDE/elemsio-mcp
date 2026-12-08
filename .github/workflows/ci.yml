@@ -5,12 +5,10 @@ permissions:
   contents: read
 concurrency:
   group: mcp-docs-${{ github.ref }}
-  cancel-in-progress: true
+  queue: max
 jobs:
   documentation-contract:
-    # Canonical compute is the Lenovo VM. The owner-only repository variable ELEMS_CI_HOST=deck
-    # selects the qualified Steam Deck VM instead; any other value or no value keeps the Lenovo.
-    runs-on: [self-hosted, linux, x64, elems-ci, "${{ vars.ELEMS_CI_HOST == 'deck' && 'elems-deck-vm' || 'elems-lenovo-vm' }}"]
+    runs-on: [self-hosted, linux, x64, elems-ci, elems-deck-vm]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
