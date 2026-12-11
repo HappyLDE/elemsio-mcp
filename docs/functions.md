@@ -89,6 +89,7 @@ Password forms (POST, `behavior_profile: auth_account`, exactly these fields; er
 
 Passwords are 8 characters to 72 bytes. A reset or change ends the customer's other sessions. Link the
 reset-request page next to each login form; the registration email links to it when it is published.
+A page that links to it nowhere gets a localized Runtime link after each login form's password field.
 
 ```text
 0 section "Forgot password"
