@@ -68,9 +68,36 @@ Important value constraints include:
 - `parentId`, `postId`, and `mdElementId` use the inspected canonical identifier form.
 
 Supported `formType` values are `event_registration`, `payment`, `login`, `logout`, `register`,
-`register_account_only`, `contact`, `create_shipping_address`, `edit_shipping_address`, and `delete_shipping_address`. Auth
+`register_account_only`, `password_reset_request`, `password_reset`, `change_password`, `contact`, `create_shipping_address`, `edit_shipping_address`, and `delete_shipping_address`. Auth
 forms should use the bounded preset tool/profile, not hand-authored credentials, endpoints, sessions,
 password values, or redirects.
+
+Password forms (POST, `behavior_profile: auth_account`, exactly these fields; error flags are bound as
+`if:` inside the form, plus `formSuccess` / `formError`):
+
+- `password_reset_request` (preset `password_reset_request_form`, `unless:loggedIn`): `input_email`;
+  `formInvalidEmail`. The answer is always neutral, whether or not the address has an account, and
+  requests are throttled. An existing customer receives a link to the published page holding the
+  `password_reset` form, valid for 30 minutes and usable once; a newer request replaces it.
+- `password_reset` (preset `password_reset_form`, no session condition): `input_password`,
+  `input_password_confirm` (`type="password"`); `formResetTokenInvalid`, `formPasswordInvalid`,
+  `formPasswordMismatch`. The token stays in the link's URL fragment and the Runtime adds the hidden
+  token field itself: never add one. Success signs the customer in.
+- `change_password` (preset `change_password_form`, `if:loggedIn`): `input_current_password`,
+  `input_password`, `input_password_confirm`; `formCurrentPasswordInvalid`, `formPasswordInvalid`,
+  `formPasswordMismatch`.
+
+Passwords are 8 characters to 72 bytes. A reset or change ends the customer's other sessions. Link the
+reset-request page next to each login form; the registration email links to it when it is published.
+
+```text
+0 section "Forgot password"
+  1 form "Reset request" method="POST" fn="form" fnData.formType="password_reset_request" cmd.unless:loggedIn=""
+    2 p "Sent" cmd.if:formSuccess="" text.en="If an account exists, we sent a link."
+    2 p "Invalid" cmd.if:formInvalidEmail="" text.en="Enter a valid email address."
+    2 input "Email" type="email" name="input_email" required="required" cmd.formInput="name:email|prop:value"
+    2 button "Submit" type="submit" text.en="Send link"
+```
 
 ## Compact example
 
