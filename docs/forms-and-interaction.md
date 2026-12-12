@@ -134,13 +134,12 @@ readiness must verify the exact barrier and compatible Runtime before activation
 
 ## Auth/account presets
 
-For storefront login, registration, logout, authenticated/guest branches, current-user email, order
-list/detail, order fields, and the customer downloads list, use `elems_configure_auth_account` on an exact inspected behavior target
-and fresh hash. For a new complete section, the same bounded contract is available through the exact
-`auth_account` validation/import profile.
+For storefront login, registration, logout, passwords, session branches, current-user email,
+orders and downloads, use `elems_configure_auth_account` on an exact inspected behavior target
+and fresh hash. New sections use the `auth_account` validation/import profile. Password forms: `elems://docs/functions`.
 
 Supported configuration presets are `login_form`, `register_form`, `logout_form`,
-`authenticated_only`, `unauthenticated_only`, `current_user_email`, `orders_source`, `orders_loop`,
+`password_reset_request_form`, `password_reset_form`, `change_password_form`, `authenticated_only`, `unauthenticated_only`, `current_user_email`, `orders_source`, `orders_loop`,
 `order_detail_source`, `order_field`, `downloads_source`, `downloads_loop`, `downloads_empty`,
 `downloads_next_page_link`, `downloads_previous_page_link`, `download_field`,
 `order_item_downloads_loop`, `order_item_has_downloads`, `order_downloads_loop`, and

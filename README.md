@@ -20,6 +20,8 @@ or later. After connecting, check the server version and exposed tool list befor
 
 An ELEMS MCP token operates as the ELEMS user who created it. It does not grant administrator rights
 and does not grant access to websites or resources outside that user's normal ELEMS authorization.
+The one current exception, a platform administrator's own token, is described in
+[SECURITY.md](SECURITY.md).
 Server-side checks are applied even when a caller supplies a website, entity, page, template, media,
 product, or content identifier directly.
 
