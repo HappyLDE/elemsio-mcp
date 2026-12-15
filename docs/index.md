@@ -18,7 +18,7 @@ same task.
 | forms · `elems://docs/forms` | Forms, auth/account behavior, links/buttons, embeds, or owned JavaScript | Pure styling |
 | content · `elems://docs/content` | Generic collections and `MdPost` records, listings, detail pages, or protected resources | Ordinary page copy |
 | ecommerce · `elems://docs/ecommerce` | Products, variants, pricing, carts, checkout, orders, promos, or product bindings | Brochure websites |
-| checkout · `elems://docs/checkout` | Understanding or authoring the existing Modern V2 native ecommerce checkout | Product cards or cart-only work |
+| checkout · `elems://docs/checkout` | Cart actions (add-to-cart, quantity, remove), cart pages, and the Modern V2 native checkout | Product cards without cart actions |
 | website creation · `elems://docs/website-creation` | Listing/selecting sites or creating a new account-owned website | Work on an already selected website |
 | `elems://docs/markup-v1` | Inserting/importing/replacing structure with canonical Markup V1 | Narrow text/class/behavior writes |
 

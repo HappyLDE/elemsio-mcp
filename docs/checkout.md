@@ -1,8 +1,9 @@
 # ELEMS Modern V2 Native Ecommerce Checkout
 
-This document describes how a Modern V2 storefront checkout works in Runtime and what MCP can and
-cannot currently author for it. It separates confirmed platform behavior from page details that an
-agent must verify on the target website before reusing or reproducing a checkout.
+This document describes how a Modern V2 storefront cart and checkout work in Runtime and what MCP
+can and cannot currently author for them: add-to-cart, quantity changes, item removal, and the
+checkout actions. It separates confirmed platform behavior from page details that an agent must
+verify on the target website before reusing or reproducing a checkout.
 
 ## Confirmed behavior
 
@@ -69,6 +70,95 @@ itself create a replacement cart. The same website session continues across loca
 Runtime derives `base_url` from the selected locale and website/domain defaults. A template link to
 `{{ base_url }}/checkout` therefore keeps the checkout path in the current locale context.
 
+## Cart actions
+
+Every cart action is a `POST` to the **current page URL** (path and query, for example
+`window.location.pathname + window.location.search`). There is no separate cart endpoint. The body
+carries `eid`, the mdid of a `cart` provider element, and `cart_action`; form-encoded and
+`multipart/form-data` bodies both work. Runtime resolves `eid` against the Website's compiled element
+functions, so the provider may be on the current page or in its effective template, but it must be a
+compiled `cart` provider. Send `Accept: application/json` and `credentials: "same-origin"`; the cart
+belongs to the visitor's Runtime session, which is the same for guests and signed-in clients.
+
+| `cart_action` | Other fields | Success response | Notes |
+| --- | --- | --- | --- |
+| `add` | `product_variant_id`, `quantity` (default 1) | `{ cart, cartItem }` | Sets the line quantity when the variant is already in the cart; it does not add to it |
+| `set_quantity` | `cart_item_id`, `quantity` | `{ cart }` | A quantity of 0 or less, or the current quantity, changes nothing; use `remove` instead of 0 |
+| `remove` | `cart_item_id` | `{ cart }` | Removes one cart line |
+| `get_checkout_cart` | none | `{ cart }` | Recalculated, display-ready cart, or `{ cart: null }` when the visitor has none |
+| `apply_discount_code` / `remove_discount_code` | `discount_code` / `cart_discount_id` | `{ cart }` | Server-validated promotion codes |
+| `set_guest_checkout_details` | `input_*` customer and address fields | `{ cart }` | Saves the contact and shipping details used for shipping and payment |
+| `set_shipping_zone_rate` | `shipping_zone_rate_id` | `{ cart }` | Selects one quoted shipping rate |
+| `get_payment_config` | none | `{ payment }` | Enabled providers and their public keys only |
+
+`set_guest_checkout_details` reads `input_`-prefixed field names, for example `input_email`,
+`input_firstname`, `input_lastname`, `input_phone_number`, `input_street`, `input_street_info`,
+`input_city`, `input_state`, `input_zipcode`, and `input_country_code`. Card payment uses
+`create_stripe_payment_intent` (its response carries the client secret, the publishable key and the
+connected account, which must be passed to Stripe.js as `stripeAccount`) and then
+`finalize_stripe_payment` with `payment_intent_id`; PayPal uses `create_paypal_order` and
+`capture_paypal_order`. Payment actions answer `402` with `subscription_required_for_online_payments`
+when the Website cannot take online payments; `get_payment_config` then reports the provider as
+unavailable.
+
+Failures return a non-2xx status with an `error` code, for example `cart_item_not_found` (404),
+`checkout_selection_locked` (409, the cart already has a pending order), quantity or availability
+codes (417 or 422), and `account_required` (403) when the Website requires an account to check out.
+Treat any non-2xx response, or a response without the expected `cart`, as a failure. Prices,
+totals, stock, shipping, and payment are always recalculated on the server; never send or trust
+client-side amounts. The `cart` returned by `add`, `set_quantity`, and `remove` is not guaranteed to
+carry every formatted display value: re-read it with `get_checkout_cart`, or reload the page so the
+server-rendered cart bindings refresh.
+
+## Authoring add-to-cart, quantity, and remove
+
+These flows reuse the existing `cart` provider, cart commands, and owned JavaScript. No new function,
+command, or endpoint is involved.
+
+1. **Provider.** Inside the `product` provider scope of a product page, choose a static wrapper (for
+   example the add-to-cart row) and give it `functionType: "cart"` with `elems_update_element` in
+   behavior mode. On a cart page, put the `cart` provider on the section that holds the item list
+   and totals.
+2. **Bindings before the script.** Set every command first. Once the wrapper owns a script, it and
+   the elements the script queries become `target_owns_script` / `runtime_script_target` and their
+   behavior is no longer MCP-editable.
+   - Add-to-cart button: `productDefaultVariantId: "prop:value"` renders the product's default variant
+     id into the button's `value`. This binding exposes the default variant only.
+   - Cart lines: put `cartItems: "loop:"` on a wrapper such as an `article` or `div`, with
+     `cartItemId: "prop:data-cart-item-id"`. Inside it, bind `cartItemName`, `cartItemPriceFormatted`,
+     `cartItemTotalFormatted`, `cartItemImageUrl` (`prop:src` on an `img`) and
+     `cartItemQuantity: "prop:value"` on a number `input`. Use `if:cartIsEmpty` / `if:cartHasItems`
+     for the empty and filled states, and `cartSubtotalFormatted` / `cartTotalFormatted` for totals.
+3. **Owned script.** Add the script to the `cart` element itself with
+   `elems_update_element_javascript`. Read the provider id with exactly
+   `var cartElementId = "{{ elementFunction_cart._id }}";`, the one cart expression the setter accepts
+   besides `{{ base_path }}` and `window.cart = {{ elementFunction_cart.cart | json }}`.
+   - Add to cart: read the button `value`, check it is a positive integer, and `POST` `eid`,
+     `cart_action=add`, `product_variant_id` and `quantity`. Because `add` sets the line quantity, read
+     the current line first with `get_checkout_cart` (`cart.items[].product_variant_id` and
+     `quantity`) and send the sum when the variant is already in the cart.
+   - Quantity: on `+`, `-`, or an input change, `POST` `set_quantity` with the line's
+     `data-cart-item-id` and the new quantity; send `remove` when it would drop below 1.
+   - Remove: `POST` `remove` with the line's `data-cart-item-id`.
+   - Disable the control while a request is pending, show a localized message on failure, and reload
+     (or re-read with `get_checkout_cart`) after a successful change.
+4. **Preview.** Check the draft preview with an empty cart, one line, several lines, a quantity
+   change, a removal, and an unavailable product, in every active locale.
+
+Script safety rules from `elems://docs/forms` apply: a bare tag name passed to a DOM query in a page
+script marks matching elements as script targets, classes used only inside scripts are not in the
+compiled CSS, and the literal closing body tag must never appear in a script.
+
+## Locale-aware cart and checkout links
+
+Do not hardcode `/cart`, `/checkout`, or locale prefixes in anchors or scripts. Create a menu item
+whose destination is the cart or checkout Page (`destination_type: "page"`, see
+`elems://docs/menus`) and render it with a native menu provider: the anchor's `href` then follows the
+current locale and later slug changes. When a script needs the URL (for example a "View cart" link in
+the add-to-cart message), read the `href` of that rendered menu link instead of writing a path. When
+the link must stay visible regardless of a cart condition, render it unconditionally (hidden if
+needed) and reuse its `href` from the script.
+
 ## Verify before reuse
 
 - `elems_get_page` can confirm that a checkout page exists and is published while
@@ -91,11 +181,13 @@ creation operation alone.
 When a checkout page's V2 content cannot be read through MCP, MCP cannot provide a verified tree to
 reuse, and its error normalization does not distinguish an absent Page from unavailable content.
 
-MCP supports native Page-ID destinations for menu items (see `elems://docs/menus`). Ordinary
-page/template anchors have localized href editing, but no structured Page-ID destination that Runtime
-can resolve in the current locale. An existing `{{ base_url }}/checkout` anchor is not a reusable
-native page-reference operation in MCP. Do not substitute hardcoded locale URLs or claim that a
-checkout link can already be safely connected across locales.
+MCP supports native Page-ID destinations for menu items (see `elems://docs/menus`), and that is
+the supported way to author a locale-aware cart or checkout link (see "Locale-aware cart and checkout
+links" below). Ordinary page/template anchors have localized href editing, but no structured Page-ID
+destination that Runtime can resolve in the current locale. An existing `{{ base_url }}/checkout`
+anchor is not a reusable native page-reference operation in MCP.
+Do not substitute hardcoded locale URLs in anchors or scripts, or claim that an ordinary anchor is
+safely connected across locales.
 
 See also `elems://docs/pages`, `elems://docs/functions`, and `elems://docs/commands`.
 
@@ -112,3 +204,7 @@ See also `elems://docs/pages`, `elems://docs/functions`, and `elems://docs/comma
 Until those checks pass, do not claim that a checkout can be reproduced safely on another website.
 A native cart can be confirmed independently, but the checkout page structure and a locale-aware
 link from a cart drawer to the checkout page require separate verification.
+
+Keep loops off void elements (`img`, `input`, `br`, `source`, …): a void element has no closing tag
+to end a loop on, so MCP rejects a new loop there with `loop_on_void_element`. Loop a wrapper and
+put the image or input inside it (see `elems://docs/commands`).

@@ -31,9 +31,10 @@ Current generic ecommerce providers include `productsCollection`, `productSearch
 preset tool is preferred for account pages. Load `elems://docs/functions` and
 `elems://docs/commands` only when composing or diagnosing these dynamic trees.
 
-For the confirmed Modern V2 storefront checkout path, its Runtime hooks, locale behavior, and MCP
-authoring limits, load `elems://docs/checkout`. That document
-separates confirmed platform behavior from page structure that must be verified on each website.
+For add-to-cart buttons, cart quantity and remove controls, the Runtime cart actions they call, the
+confirmed Modern V2 storefront checkout path, locale-aware cart/checkout links, and MCP authoring
+limits, load `elems://docs/checkout`. That document separates confirmed platform behavior from page
+structure that must be verified on each website.
 
 Place loop commands inside the matching provider scope and keep product, collection/search-item,
 cart-item, address, payment-method, and order-item contexts separate. Do not convert a collection or
