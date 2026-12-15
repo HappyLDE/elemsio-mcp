@@ -82,8 +82,8 @@ belongs to the visitor's Runtime session, which is the same for guests and signe
 
 | `cart_action` | Other fields | Success response | Notes |
 | --- | --- | --- | --- |
-| `add` | `product_variant_id`, `quantity` (default 1) | `{ cart, cartItem }` | Sets the line quantity when the variant is already in the cart; it does not add to it |
-| `set_quantity` | `cart_item_id`, `quantity` | `{ cart }` | A quantity of 0 or less, or the current quantity, changes nothing; use `remove` instead of 0 |
+| `add` | `product_variant_id`, `quantity` (1–1000, default 1) | `{ cart, cartItem }` | Sets the line quantity when the variant is already in the cart; it does not add to it |
+| `set_quantity` | `cart_item_id`, `quantity` (1–1000) | `{ cart }` | Outside 1–1000 returns `invalid_quantity`; the current quantity changes nothing; use `remove` instead of 0 |
 | `remove` | `cart_item_id` | `{ cart }` | Removes one cart line |
 | `get_checkout_cart` | none | `{ cart }` | Recalculated, display-ready cart, or `{ cart: null }` when the visitor has none |
 | `apply_discount_code` / `remove_discount_code` | `discount_code` / `cart_discount_id` | `{ cart }` | Server-validated promotion codes |
@@ -96,15 +96,17 @@ belongs to the visitor's Runtime session, which is the same for guests and signe
 `input_city`, `input_state`, `input_zipcode`, and `input_country_code`. Card payment uses
 `create_stripe_payment_intent` (its response carries the client secret, the publishable key and the
 connected account, which must be passed to Stripe.js as `stripeAccount`) and then
-`finalize_stripe_payment` with `payment_intent_id`; PayPal uses `create_paypal_order` and
-`capture_paypal_order`. Payment actions answer `402` with `subscription_required_for_online_payments`
-when the Website cannot take online payments; `get_payment_config` then reports the provider as
-unavailable.
+`finalize_stripe_payment` with `payment_intent_id`; PayPal uses `create_paypal_order` and then
+`capture_paypal_order` with `paypal_order_id`. When the Website cannot take online payments, payment
+actions answer `402` with `code: "subscription_required_for_online_payments"`, and
+`get_payment_config` answers `200` with `{ payment: { available: false, code } }`.
 
-Failures return a non-2xx status with an `error` code, for example `cart_item_not_found` (404),
-`checkout_selection_locked` (409, the cart already has a pending order), quantity or availability
-codes (417 or 422), and `account_required` (403) when the Website requires an account to check out.
-Treat any non-2xx response, or a response without the expected `cart`, as a failure. Prices,
+Most failures return a non-2xx status with an `error` code, for example `cart_item_not_found` (404),
+`checkout_selection_locked` (the cart already has a pending order: 409 from `set_quantity` and
+`remove`, 417 from `add`), `invalid_quantity` and other quantity or availability codes (417 or 422),
+and `account_required` (403) when the Website requires an account to check out. Some actions, such as
+`set_shipping_zone_rate`, answer `200` with an `error` field instead. Treat a non-2xx response, a body
+with `error`, or a response without the expected `cart` as a failure. Prices,
 totals, stock, shipping, and payment are always recalculated on the server; never send or trust
 client-side amounts. The `cart` returned by `add`, `set_quantity`, and `remove` is not guaranteed to
 carry every formatted display value: re-read it with `get_checkout_cart`, or reload the page so the
@@ -130,9 +132,10 @@ command, or endpoint is involved.
      `cartItemQuantity: "prop:value"` on a number `input`. Use `if:cartIsEmpty` / `if:cartHasItems`
      for the empty and filled states, and `cartSubtotalFormatted` / `cartTotalFormatted` for totals.
 3. **Owned script.** Add the script to the `cart` element itself with
-   `elems_update_element_javascript`. Read the provider id with exactly
-   `var cartElementId = "{{ elementFunction_cart._id }}";`, the one cart expression the setter accepts
-   besides `{{ base_path }}` and `window.cart = {{ elementFunction_cart.cart | json }}`.
+   `elems_update_element_javascript`. Read the provider id from `{{ elementFunction_cart._id }}`, for
+   example `var cartElementId = "{{ elementFunction_cart._id }}";`. Besides `{{ base_path }}` and the
+   standalone `window.cart = {{ elementFunction_cart.cart | json }}` line, it is the only Liquid the
+   setter accepts in a cart-owned script.
    - Add to cart: read the button `value`, check it is a positive integer, and `POST` `eid`,
      `cart_action=add`, `product_variant_id` and `quantity`. Because `add` sets the line quantity, read
      the current line first with `get_checkout_cart` (`cart.items[].product_variant_id` and
@@ -207,4 +210,5 @@ link from a cart drawer to the checkout page require separate verification.
 
 Keep loops off void elements (`img`, `input`, `br`, `source`, …): a void element has no closing tag
 to end a loop on, so MCP rejects a new loop there with `loop_on_void_element`. Loop a wrapper and
-put the image or input inside it (see `elems://docs/commands`).
+put the image or input inside it (see `elems://docs/commands`). A section replacement that would keep
+an existing looped void element is rejected the same way; restructure it with the wrapper.

@@ -209,11 +209,10 @@ The tool validator is authoritative for the exact subset and parameters.
 - Only loop-capable commands accept `loop:` and only condition-capable commands accept `if:`/`unless:`.
 - Never put `loop:` on a void element (`area`, `base`, `br`, `col`, `embed`, `hr`, `img`, `input`,
   `link`, `meta`, `param`, `source`, `track`, `wbr`). It has no closing tag to end the loop on.
-  Behavior updates, markup validation, and template insertion reject a new loop there with
-  `loop_on_void_element`, and a looped element cannot be changed to a void type
-  (`destination_void_dom_type_cannot_loop`). Loop a wrapper (`div`, `li`, `article`, `picture`) and
-  bind the void element inside it, for example `productImages: "loop:"` on a `div` around an `img`
-  with `productImageUrl: "prop:src"`. A loop already stored on a void element can still be removed
-  with the behavior tool.
+  Behavior updates, markup validation, template insertion, and section replacements reject a new
+  loop there with `loop_on_void_element`. Loop a wrapper (`div`, `li`, `article`, `picture`) and bind
+  the void element inside it, for example `productImages: "loop:"` on a `div` around an `img` with
+  `productImageUrl: "prop:src"`. A loop already stored on a void element stays inspectable and can be
+  removed with the behavior tool.
 - Conditional literals are bounded safe text and cannot contain markup, quotes, braces, or template syntax.
 - Keep commands under the correct provider and loop scope; preview both populated and empty states when possible.
