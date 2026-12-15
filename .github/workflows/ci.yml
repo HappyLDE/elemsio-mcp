@@ -8,7 +8,7 @@ concurrency:
   queue: max
 jobs:
   documentation-contract:
-    runs-on: [self-hosted, linux, x64, elems-ci, elems-deck-vm]
+    runs-on: [self-hosted, linux, x64, elems-ci, elems-lenovo-vm]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
