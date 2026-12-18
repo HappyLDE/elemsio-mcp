@@ -173,6 +173,27 @@ needed) and reuse its `href` from the script.
   page-specific JavaScript are unverified. Do not infer them from another website.
 - Do not create a new checkout `functionType` or a checkout preset; none exists.
 
+## Merchant new-order notifications
+
+A Modern V2 storefront order emails the merchant a "new order" notification. Orders placed through a
+Legacy payment widget keep their own merchant email and have no notification record.
+
+`elems_list_order_merchant_notifications {website_id, status?, order_id?, page?, limit?}` is
+read-only. It lists, newest first, whether each order's notification was accepted by the ELEMS mail
+service, delivered to the receiving mail server, or hit a problem. Use it to verify a launch or a
+reported missing order email; it never sends, resends, or retries anything.
+
+- `status`: `all` (default), `in_progress`, `accepted`, `delivered`, or `problem`. `order_id` narrows
+  to one order. `page` starts at 1; `limit` is 1-50 (default 20).
+- Each row has the order id and identifier, `status`, its `group`, the merchant recipient and where
+  it came from, the attempt count, timestamps, a delivery code and redacted detail when known, and
+  `tracking`. `counts` summarize every row of the website and ignore the `status` filter.
+- `delivered` means the receiving server accepted the message, not that it reached the inbox.
+- `no_recipient` means the merchant has no orders, support, or usable Website email: the merchant
+  must set one in their own settings. MCP cannot set it.
+- Results are scoped to the resolved website and its acting Entity. Orders created before the
+  feature, and Legacy-widget orders, have no row; an empty list is not an error.
+
 ## Known MCP limitations
 
 MCP can create a non-root Modern V2 draft page using an existing website-owned template, initialize
