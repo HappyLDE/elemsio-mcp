@@ -180,19 +180,24 @@ Legacy payment widget keep their own merchant email and have no notification rec
 
 `elems_list_order_merchant_notifications {website_id, status?, order_id?, page?, limit?}` is
 read-only. It lists, newest first, whether each order's notification was accepted by the ELEMS mail
-service, delivered to the receiving mail server, or hit a problem. Use it to verify a launch or a
+service, delivered to the receiving mail server, is still in progress, or hit a problem. Use it to verify a launch or a
 reported missing order email; it never sends, resends, or retries anything.
 
-- `status`: `all` (default), `in_progress`, `accepted`, `delivered`, or `problem`. `order_id` narrows
-  to one order. `page` starts at 1; `limit` is 1-50 (default 20).
+- `status` filters by group: `all` (default), `in_progress`, `accepted`, `delivered`, or `problem`.
+  Each row's own `status` is finer: `pending`, `sending`, `retrying`, `sent`, `delayed`, `delivered`,
+  `bounced`, `failed`, `unknown`, or `no_recipient`. `order_id` narrows to one order. `page` starts at
+  1; `limit` is 1-50 (default 20).
 - Each row has the order id and identifier, `status`, its `group`, the merchant recipient and where
-  it came from, the attempt count, timestamps, a delivery code and redacted detail when known, and
-  `tracking`. `counts` summarize every row of the website and ignore the `status` filter.
+  it came from, the attempt count, timestamps, a delivery code, redacted detail and delivery target
+  when known, the last error code, the next attempt time, and `tracking` (`tracked` or `untracked`).
+  `counts` summarize every row in scope and ignore the `status` filter.
 - `delivered` means the receiving server accepted the message, not that it reached the inbox.
-- `no_recipient` means the merchant has no orders, support, or usable Website email: the merchant
-  must set one in their own settings. MCP cannot set it.
-- Results are scoped to the resolved website and its acting Entity. Orders created before the
-  feature, and Legacy-widget orders, have no row; an empty list is not an error.
+- `no_recipient` means the merchant has no orders email, support email, or usable Website email. The
+  merchant must set one in their own settings; MCP cannot. `elems_update_account_entity`'s
+  `contact_email` and `billing_email` are not used. The recipient is chosen when the order is
+  created, so a new email applies only to later orders and nothing is resent.
+- Results are scoped to the resolved website and its own Entity. Orders created before the feature
+  have no row; an empty list is not an error.
 
 ## Known MCP limitations
 

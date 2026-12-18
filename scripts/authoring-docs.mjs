@@ -101,7 +101,7 @@ export const authoringDocs = [
     name: 'elems-docs-checkout',
     uri: 'elems://docs/checkout',
     title: 'ELEMS Modern V2 Native Ecommerce Checkout',
-    description: 'Cart actions (add, quantity, remove), add-to-cart and cart-page authoring, checkout path, locale-aware links, and MCP limits.',
+    description: 'Cart actions (add, quantity, remove), add-to-cart and cart-page authoring, checkout path, locale-aware links, merchant new-order notification status, and MCP limits.',
     file: 'docs/checkout.md',
   },
   {
