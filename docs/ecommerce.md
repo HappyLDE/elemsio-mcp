@@ -116,6 +116,18 @@ Ownership remains website/entity scoped throughout. If a required catalog, check
 or variant operation is not exposed, report that limitation; do not use admin procedures or private
 provider details.
 
+## Creating a draft product
+
+`elems_create_product` creates one real Product only as a hidden draft (visibility 0, nothing
+published, one default variant), and only when the owner asks for that product. It needs an
+Entity owner or admin, e-commerce enabled, an active `locale_code`, an `idempotency_key` and
+plain-text `name`, `type` (`physical` or `digital`), `price_minor`, and optional `slug`,
+`description`, `sku`, stock and weight. Names and slugs beginning with `test` are refused (TEST
+products use their own flow). The same key with the same input replays; with other input it
+answers `CONFLICT`. Only a person publishes it: MCP and other non-interactive tokens are refused
+when they would make an MCP-created product visible or published, and template behavior cannot
+bind a hidden MCP draft. An unusable answer is `MUTATION_OUTCOME_UNKNOWN`: retry with the same key.
+
 ## Internal TEST resource checkout
 
 `elems_configure_test_product_checkout` accepts an existing unpublished digital TEST product and

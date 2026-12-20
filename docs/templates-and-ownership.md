@@ -87,6 +87,22 @@ regenerate every active-locale template draft, compensate on failure, and never 
 Ordinary template insertion/deletion and DOM-type tools also reject the head declaration subtree, so
 they cannot bypass this ownership boundary.
 
+### Business structured data
+
+`elems_get_business_structured_data` previews schema.org JSON-LD that the server builds from the
+owner-entered Website and Entity business fields (name, legal name, support email and phone,
+company phone, address, public home URL). A field is included only when its exact value is
+already visible on the published Website, and `fields[]` reports why each one is included or
+not. The type is only `Organization`, with an address only when a street and locality are
+verified and the other parts appear beside them. The caller never supplies JSON or values;
+nothing is invented. `elems_set_business_structured_data`
+with `operation: set`, the previewed `structured_data_hash` and `head.children_hash` writes one
+managed declaration in the template head (replaced in place later); `operation: remove` takes
+`current.current_hash`. A Website change since the preview answers `CONFLICT`. Both regenerate
+every active-locale template draft, are audited and never publish: read
+`current.matches_computed` again, then publish the template deliberately. Other tools cannot
+edit the declaration. Logo, opening hours and social profiles are not published.
+
 Template-owned images follow the same isolation rule: inspect the effective template, then mutate an
 eligible `attribute:src`/localized `attribute:alt` target or insert canonical Markup V1 in template
 scope. Image sources must be exact canonical URLs from the same website's ELEMS Media. A page-scoped

@@ -17,8 +17,14 @@ one safe slug segment, and an optional existing website-owned V2 template ID. Om
 uses the current website-owned effective/default template. It initializes every active locale and
 generates drafts, but never publishes.
 
-Duplicate normalized slugs conflict. The tool cannot create or replace a homepage, create a template,
-or archive/delete a page. Use `elems_list_pages`, `elems_get_page`, and the returned
+Duplicate normalized slugs conflict. The tool cannot create or replace a homepage or create a
+template. `elems_delete_page` moves one ordinary V2 page to a 30-day trash: dry-run first for its
+`page_hash`, then pass it as `expected_page_hash`, with `confirm_live_removal: true` when a locale
+is published. The homepage, system and storefront pages, layouts, Legacy pages and pages still
+referenced (settings, native menu links: `PAGE_IN_USE`) are refused; links in page text are not
+checked. `elems_list_deleted_pages` and `elems_restore_page` (`confirm_live_restore: true` for a
+published page) bring it back with its original id; deletions are audited, never publish
+anything else, and are purged after 30 days. Use `elems_list_pages`, `elems_get_page`, and the returned
 effective-template and publication metadata rather than guessing state.
 
 ## Page identity updates

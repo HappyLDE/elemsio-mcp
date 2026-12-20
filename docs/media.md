@@ -55,6 +55,21 @@ elems_list_media or finalize upload -> retain exact canonical image URL
 Protected `ResourceAsset` uploads are a different, access-controlled content-delivery contract. Do
 not use protected assets as public page media or expose their signed part URLs.
 
+## Deleting unused media
+
+`elems_delete_media` deletes one Media Library item of the resolved Website, and only one that is
+provably unused. Use it only when the owner explicitly asks to delete that item. Pass the
+`media_hash` from `elems_list_media` as `expected_media_hash`; a stale value answers `CONFLICT`.
+Run it first with `dry_run: true`. The server scans every stored reference of the Website
+(page and template drafts and published output, SEO images, products, menus, posts, Website
+settings, template files, deleted pages still restorable), matching every URL variant. Any use
+refuses with `MEDIA_IN_USE` and `references[]` locations, never content; remove each reference
+and publish the affected pages first. A Website other Websites copy content from refuses every
+deletion. References from other Websites or external sites cannot be seen. A deletion keeps a
+private copy for 30 days that ELEMS operators can restore, writes an audit entry, never publishes
+and never touches a page. CDN caches may keep serving the public URLs until they expire
+(`cdn_purge_urls`). An unusable answer is `MUTATION_OUTCOME_UNKNOWN`: list media before retrying.
+
 ## Website favicon / site icon
 
 Favicon is Website identity, independent from Page OG/social Media, header/footer logos,
