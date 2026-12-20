@@ -102,7 +102,7 @@ managed declaration in the template head (replaced in place later); `operation: 
 every active-locale template draft, are audited and never publish: read
 `current.matches_computed` again, then publish the template deliberately. Other tools cannot
 edit the declaration; one changed outside these tools reads as `current.tampered: true`, and
-`remove` with its `current.current_hash` clears it before a new `set`. A website with more published content than can be verified is refused (`VALIDATION_FAILED`, `backend_code: public_content_too_large`); a busy server may answer `API_UNAVAILABLE`: retry later with the same `idempotency_key`. Logo, opening hours and social profiles are not published.
+`remove` with its `current.current_hash` clears it before a new `set`. A website with more published content than can be verified is refused (`VALIDATION_FAILED`, `backend_code: public_content_too_large`); a busy server may answer `API_UNAVAILABLE`: retry later with the same `idempotency_key`. Neither refusal applies to `remove`, which never verifies the published content. Logo, opening hours and social profiles are not published.
 
 Template-owned images follow the same isolation rule: inspect the effective template, then mutate an
 eligible `attribute:src`/localized `attribute:alt` target or insert canonical Markup V1 in template
