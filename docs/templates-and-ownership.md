@@ -101,7 +101,8 @@ managed declaration in the template head (replaced in place later); `operation: 
 `current.current_hash`. A Website change since the preview answers `CONFLICT`. Both regenerate
 every active-locale template draft, are audited and never publish: read
 `current.matches_computed` again, then publish the template deliberately. Other tools cannot
-edit the declaration. Logo, opening hours and social profiles are not published.
+edit the declaration; one changed outside these tools reads as `current.tampered: true`, and
+`remove` with its `current.current_hash` clears it before a new `set`. Logo, opening hours and social profiles are not published.
 
 Template-owned images follow the same isolation rule: inspect the effective template, then mutate an
 eligible `attribute:src`/localized `attribute:alt` target or insert canonical Markup V1 in template
