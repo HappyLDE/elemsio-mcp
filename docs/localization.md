@@ -1,7 +1,7 @@
 # Localization
 
-Load this resource for website locales, locale-specific page content, selectors, routes, and fallback
-behavior.
+Load this resource for website locales, locale-specific page content, selectors, routes, fallback
+behavior, the default language, and which page is the homepage.
 
 ## Locale scope
 
@@ -22,6 +22,32 @@ display fallback into `expected_value`.
 through fallback. Each target's `locale_value_status` is exact for the requested locale. Fallback
 content can explain what a visitor currently sees, but it is never returned as editable content for a
 missing locale.
+
+## Default language and homepage (live routing)
+
+Both tools change live routing immediately, not a draft. Like publication, each requires the Entity
+owner or admin and an explicit owner request for that change. Neither publishes, unpublishes, or
+redirects any page. Requesting the current value returns `not_needed`.
+
+`elems_set_website_default_locale {website_id, locale_code, expected_default_locale_code, dry_run?}`
+chooses the locale served at unprefixed URLs (`/` and `/<slug>`). Pass `elems_get_context`'s
+`default_locale` as `expected_default_locale_code`; a stale value returns
+`default_locale_state_conflict` with the current code. The locale must already be one of the
+website's locales and the homepage must be published in it (`default_locale_not_eligible`, reason
+`locale_not_configured`, `homepage_missing`, or `homepage_not_published_in_locale`). Always run
+`dry_run: true` first: it changes nothing and returns the impact report, with pages lacking a
+published translation in the new default, domains that have their own default locale, the URL
+effects, and `rollback`. After the change the previous default moves to `/<old>/<slug>`, every
+`/<locale>/` URL keeps serving, and canonical URLs, hreflang `x-default`, `base_url`, and locale
+selector links follow the new default. Roll back by calling again with the previous code; `rollback`
+says whether that call would be accepted.
+
+`elems_set_website_homepage {website_id, page_id, expected_home_page_id}` chooses which existing
+same-website page is served at `/` and `/<locale>/`. Pass `elems_get_context`'s
+`website.home_page_id` (`null` when unset); a stale value returns `homepage_state_conflict` with the
+current id. The page must be an HTML page (not plain text) published in the default locale
+(`homepage_page_not_eligible`). The previous homepage stays published at its own slug. Roll back by
+calling again with the previous page id.
 
 ## Structural and publication behavior
 

@@ -31,14 +31,14 @@ export const authoringDocs = [
     name: 'elems-docs-pages',
     uri: 'elems://docs/pages',
     title: 'ELEMS Pages, Drafts, and Publication',
-    description: 'Page creation, page-owned edits, CAS, drafts, previews, publishing, and destructive replacement safety.',
+    description: 'Page creation, page-owned edits, CAS, drafts, previews, publishing, recoverable deletion, and destructive replacement safety.',
     file: 'docs/pages-and-drafts.md',
   },
   {
     name: 'elems-docs-templates',
     uri: 'elems://docs/templates',
     title: 'ELEMS Templates and Ownership',
-    description: 'Effective templates, shared layout, page/template/prefab ownership, scoped mutations, and publication.',
+    description: 'Effective templates, shared layout, page/template/prefab ownership, scoped mutations, publication, and business structured data.',
     file: 'docs/templates-and-ownership.md',
   },
   {
@@ -59,7 +59,7 @@ export const authoringDocs = [
     name: 'elems-docs-media',
     uri: 'elems://docs/media',
     title: 'ELEMS Media',
-    description: 'Public media discovery/upload, canonical references, supported formats, accessibility, and limitations.',
+    description: 'Public media discovery/upload/deletion, canonical references, supported formats, accessibility, and limitations.',
     file: 'docs/media.md',
   },
   {
@@ -73,7 +73,7 @@ export const authoringDocs = [
     name: 'elems-docs-localization',
     uri: 'elems://docs/localization',
     title: 'ELEMS Localization',
-    description: 'Website/page locales, exact locale values, fallback, selectors, routes, drafts, and publication.',
+    description: 'Website/page locales, exact locale values, fallback, selectors, routes, default language, homepage, drafts, and publication.',
     file: 'docs/localization.md',
   },
   {
