@@ -45,6 +45,16 @@ Checkout/payment behavior is generic platform functionality. Do not expose or se
 credentials, raw payment endpoints, internal payment data, sessions, or customer identity. Do not
 modify orders or historical access grants through authoring tools.
 
+## Merchant tax (VAT)
+
+Each selling Entity states its own VAT status, rates and dates in the dashboard (Entity settings ›
+Tax); only its Owner or Administrator can change them. Products and variants have a tax class there.
+MCP tools neither read nor change these values: report that, and never suggest a VAT status or rate.
+
+Shop prices include tax, and tax settings never change a price. Do not write a VAT rate, amount or
+"VAT included" as fixed page text unless the owner supplies the wording: a status can change on a set
+date, and a seller that is not registered charges no VAT, which is not a 0% rate.
+
 ## Website currency
 
 Use `elems_list_shipping_countries` to inspect the current Website currency context and its
