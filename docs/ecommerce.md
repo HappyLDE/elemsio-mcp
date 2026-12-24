@@ -109,7 +109,8 @@ window; the `active` filter uses the same rule. `revoked_reason` is `refund`, `d
 revoked it, for example a provider refund or `admin:<userId>`.
 
 `elems_create_resource_access_grant` and `elems_revoke_resource_access_grant` manage manual grants
-(`manual_qa`, `manual_admin`, `complimentary`, `support_remediation`). Revocation is a
+(`manual_qa`, `manual_admin`, `complimentary`, `support_remediation`); a `free_content` grant can be
+revoked but not created here. Revocation is a
 compare-and-set with the grant's fresh `updated_at`; a repeat returns `already_revoked`. By default
 (`revoke_reason` omitted or `manual`) purchase grants are refused.
 

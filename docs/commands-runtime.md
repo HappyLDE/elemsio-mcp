@@ -78,7 +78,9 @@ paginated like `clientOrders` (`perPage`/`limit` up to 50, `pageParam`). Loop ro
 `clientDownloadHasCover`), and `clientDownloadUrl` / `clientDownloadOrderUrl` as `prop:href`. Guard the
 download link with `clientDownloadAvailable`: an ended (refund, dispute) or suspended grant has no
 download URL and shows its neutral status under `clientDownloadUnavailable`. The download URL is a
-same-origin account route; it never contains a signed storage URL. `clientDownloadOrderUrl` is empty
+same-origin account route; it never contains a signed storage URL. `clientDownloadLabel` is ready link
+text in the page language with the file format when it is known (for example "Download PDF" or
+"Descarcă ZIP"), so one row design fits every file type. `clientDownloadOrderUrl` is empty
 unless the provider sets `orderDetailPath` (and optionally `identifierParam`, default
 `orderIdentifier`) to the account order-detail page. Prefer the `elems_configure_auth_account`
 downloads presets.
@@ -93,7 +95,7 @@ the order (guarded by `clientOrderDetailHasDownloads`).
   1 p "No downloads yet" cmd.if:clientDownloadsEmpty=""
   1 div cmd.clientDownloads="loop:"
     2 span cmd.clientDownloadTitle=""
-    2 a "Download" cmd.if:clientDownloadAvailable="" cmd.clientDownloadUrl="prop:href"
+    2 a "Download" cmd.if:clientDownloadAvailable="" cmd.clientDownloadUrl="prop:href" cmd.clientDownloadLabel=""
     2 span cmd.if:clientDownloadUnavailable="" cmd.clientDownloadStatusFormatted=""
 0 div "Order" fn="clientOrderDetail"
   1 div cmd.clientOrderItems="loop:"
@@ -101,6 +103,30 @@ the order (guarded by `clientOrderDetailHasDownloads`).
       3 div cmd.clientOrderItemDownloads="loop:"
         4 span cmd.clientDownloadFilename=""
         4 a "Download" cmd.if:clientDownloadAvailable="" cmd.clientDownloadUrl="prop:href"
+```
+
+## Free content
+
+A website can give one resource, or a whole bundle through its root, away without a payment. Nothing is
+free by default. `elems_resource_hierarchy` turns it on: `inspect_free_access` returns the current
+settings and `configure_free_access` sets `enabled` (signed-in customers may claim it) and
+`grant_on_registration` (every new customer also receives it), with the `expected_revision` just read,
+or 0 for a resource that was never configured. Content named by any product is refused, and a free
+resource cannot be added to a product. Turning it off stops new grants and keeps those already given.
+An administrator can revoke one customer's free grant; claiming again does not restore it.
+
+The claim button is a form whose resource is fixed by the page author; a visitor never chooses it.
+Prefer the `elems_configure_auth_account` preset `claim_free_resource_form` with `resource_id`.
+`formSuccess` is true after the claim and whenever the customer already has the content; `formError` is
+true when it is not available. Signed-out visitors need a register or login link instead.
+
+```text
+0 div "Free pack"
+  1 form "Claim" method="POST" fn="form" fnData.formType="claim_free_resource" fnData.resourceId="<24-hex id>" cmd.if:loggedIn=""
+    2 p "Unavailable" cmd.if:formError="" text.en="This content is not available."
+    2 a "Open" href="/en/course" cmd.if:formSuccess="" text.en="Open"
+    2 button "Submit" type="submit" cmd.unless:formSuccess="" text.en="Add to my account"
+  1 a "Register" href="/en/register" cmd.unless:loggedIn="" text.en="Create a free account"
 ```
 
 ## Current command allowlist
@@ -184,7 +210,7 @@ clientDownloadsCurrentPage clientDownloadsLastPage clientDownloadsNextPageUrl
 clientDownloadsPreviousPageUrl clientDownloadTitle clientDownloadCoverUrl clientDownloadHasCover
 clientDownloadFilename clientDownloadSizeFormatted clientDownloadMimeType clientDownloadPurchasedAt
 clientDownloadOrderIdentifier clientDownloadOrderUrl clientDownloadUrl clientDownloadAvailable
-clientDownloadUnavailable clientDownloadStatusFormatted clientOrderItemDownloads
+clientDownloadUnavailable clientDownloadStatusFormatted clientDownloadLabel clientOrderItemDownloads
 clientOrderItemHasDownloads clientOrderDetailDownloads clientOrderDetailHasDownloads
 ```
 <!-- public-commands:end -->
