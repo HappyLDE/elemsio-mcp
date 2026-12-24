@@ -47,7 +47,7 @@ exception. Template insertion may carry validated `fn`, flat `fnData.*`, and `cm
 | `posts` | Generic structured-content list/detail source | `postsIdentifierId`, `mode`, `parentId`, `postId`, `postSlug`, `use_suffix_slug`, `access_mode` |
 | `eventMirror` | Existing event-component bridge to another element function | `mdElementId` |
 | `menu` | Existing website-menu provider | `menuId` |
-| `form` | Canonical generic form action | `formType`, `contactEmailCustom`, `contactEmail`, `paymentTitle`, `paymentType`, `postsIdentifierId`, `validate_address` |
+| `form` | Canonical generic form action | `formType`, `contactEmailCustom`, `contactEmail`, `paymentTitle`, `paymentType`, `postsIdentifierId`, `validate_address`, `resourceId` |
 <!-- public-function-types:end -->
 
 These are the behavior validator's current external allowlist, not a promise that an agent can create
@@ -68,7 +68,7 @@ Important value constraints include:
 - `parentId`, `postId`, and `mdElementId` use the inspected canonical identifier form.
 
 Supported `formType` values are `event_registration`, `payment`, `login`, `logout`, `register`,
-`register_account_only`, `password_reset_request`, `password_reset`, `change_password`, `contact`, `create_shipping_address`, `edit_shipping_address`, and `delete_shipping_address`. Auth
+`register_account_only`, `password_reset_request`, `password_reset`, `change_password`, `claim_free_resource` (with `resourceId`; see Free content in the runtime commands guide), `contact`, `create_shipping_address`, `edit_shipping_address`, and `delete_shipping_address`. Auth
 forms should use the bounded preset tool/profile, not hand-authored credentials, endpoints, sessions,
 password values, or redirects.
 

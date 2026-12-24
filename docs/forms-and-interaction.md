@@ -139,7 +139,7 @@ orders and downloads, use `elems_configure_auth_account` on an exact inspected b
 and fresh hash. New sections use the `auth_account` validation/import profile. Password forms: `elems://docs/functions`.
 
 Supported configuration presets are `login_form`, `register_form`, `logout_form`,
-`password_reset_request_form`, `password_reset_form`, `change_password_form`, `authenticated_only`, `unauthenticated_only`, `current_user_email`, `orders_source`, `orders_loop`,
+`password_reset_request_form`, `password_reset_form`, `change_password_form`, `claim_free_resource_form`, `authenticated_only`, `unauthenticated_only`, `current_user_email`, `orders_source`, `orders_loop`,
 `order_detail_source`, `order_field`, `downloads_source`, `downloads_loop`, `downloads_empty`,
 `downloads_next_page_link`, `downloads_previous_page_link`, `download_field`,
 `order_item_downloads_loop`, `order_item_has_downloads`, `order_downloads_loop`, and
@@ -151,11 +151,10 @@ Downloads presets (`elems://docs/commands`): `downloads_source` (optional `per_p
 `order_item_*` presets in an item row or `order_has_downloads`/`order_downloads_loop`.
 
 Registration accepts only the canonical website-scoped inputs exposed by the profile and preserves
-the existing validation, generated account-access email, session login, and cart merge behavior. It
-does not accept a password field, arbitrary endpoint, redirect, credentials, tokens, cookies, Client
+validation, generated account-access email, session login, and cart merge behavior. It
+never accepts a password, endpoint, redirect, credentials, tokens, cookies, Client
 identity, or session data. Account visibility uses server-rendered `loggedIn` conditions and
-session-scoped providers. Purchased-resource lists use the posts function with
-`access_mode="granted"`.
+session-scoped providers. Purchased-resource lists use the posts function with `access_mode="granted"`.
 
 ## Passive HTML Embed
 
