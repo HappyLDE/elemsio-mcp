@@ -21,8 +21,10 @@ these tools can resolve.
 
 `elems_create_website` accepts a bounded name and optional managed subdomain, locale, and country
 hints. It accepts no owner/user/entity identity, arbitrary custom domain, privilege, subscription, or
-publication override. The authenticated user becomes owner through the normal account creation flow;
-existing cooldown, blueprint, locale, domain, and product rules remain authoritative.
+publication override. The authenticated user can manage the new website and keeps the role they already
+have in the business entity: creating a website never makes anyone an owner. `owner_access.type` in the
+result is `owner` for an entity owner and `admin` for everyone else; both can continue with the steps
+below. Existing cooldown, blueprint, locale, domain, and product rules remain authoritative.
 
 Success is returned only after the new website is selectable through the authenticated website
 lookup. Keep its `website_id` as working scope, call `elems_get_context`, inspect active locales and
