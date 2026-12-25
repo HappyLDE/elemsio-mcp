@@ -19,9 +19,17 @@ create/sign in to ELEMS account
 returns a small candidate list when ambiguous. Do not guess or ask the user for an internal ID that
 these tools can resolve.
 
-`elems_create_website` accepts a bounded name and optional managed subdomain, locale, and country
-hints. It accepts no owner/user/entity identity, arbitrary custom domain, privilege, subscription, or
-publication override. The authenticated user can manage the new website and keeps the role they already
+`elems_create_website` accepts a bounded name and optional `entity_id`, managed subdomain, locale, and
+country hints. It accepts no owner or user identity, arbitrary custom domain, privilege, subscription,
+or publication override.
+
+`entity_id` names the business entity the website belongs to. An account that can create websites in
+one entity only may leave it out. With several, the tool returns `ENTITY_SELECTION_REQUIRED` with
+their `entity_ids` and creates nothing: read the names with `elems_list_account_entities`, ask the
+user which one, and retry with its `entity_id`. Never guess, and do not assume the primary entity. The
+result names the entity used in `entity`; tell the user.
+
+The authenticated user can manage the new website and keeps the role they already
 have in the business entity: creating a website never makes anyone an owner. `owner_access.type` in the
 result is `owner` for an entity owner and `admin` for everyone else; both can continue with the steps
 below. Existing cooldown, blueprint, locale, domain, and product rules remain authoritative.
